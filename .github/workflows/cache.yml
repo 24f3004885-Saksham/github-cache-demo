@@ -1,0 +1,35 @@
+name: CI with Cache
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # 🔥 REQUIRED CACHE STEP
+      - name: Cache dependencies
+        id: cache-deps
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: cache-239ba1b
+          restore-keys: |
+            cache-
+
+      # 🔥 REQUIRED STEP (Assignment requirement)
+      - name: prime-cache-239ba1b
+        run: echo "Cache hit? ${{ steps.cache-deps.outputs.cache-hit }}"
+
+      - name: Install dependencies
+        run: pip install requests
